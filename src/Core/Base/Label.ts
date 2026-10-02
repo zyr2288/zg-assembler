@@ -285,6 +285,7 @@ export class LabelUtils {
 			if (!temp1)
 				return;
 
+			temp1.token = temp1.token.Copy();
 			Compiler.enviroment.allLabel.global.delete(oldName);
 			temp1.token.text = newName;
 			Compiler.enviroment.allLabel.global.set(newName, temp1);
@@ -294,6 +295,9 @@ export class LabelUtils {
 				Compiler.enviroment.labelTree.global.delete(oldName);
 				Compiler.enviroment.labelTree.global.set(newName, temp1);
 			}
+
+			Compiler.enviroment.fileLabel.global.get(oldLabel.fileIndex)?.delete(oldName);
+			Compiler.enviroment.fileLabel.global.get(oldLabel.fileIndex)?.add(newName);
 			return;
 		}
 
@@ -305,6 +309,7 @@ export class LabelUtils {
 		if (!temp2)
 			return;
 
+		temp2.token = temp2.token.Copy();
 		temp1.delete(oldName);
 		temp2.token.text = newName;
 		temp1.set(newName, temp2);
