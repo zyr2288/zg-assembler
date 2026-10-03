@@ -104,7 +104,7 @@ export class Asm65C816 {
 
 		Platform.AddInstruction("JMP", { addressingMode: "([exp],X)", opCode: [, , 0x7C] });
 		Platform.AddInstruction("JMP", { addressingMode: "[[exp]]", opCode: [, , 0xDC] });
-		Platform.AddInstruction("JMP", { addressingMode: "([exp])", opCode: [, , 0x62] });
+		Platform.AddInstruction("JMP", { addressingMode: "([exp])", opCode: [, , 0x6C] });
 		Platform.AddInstruction("JMP", { addressingMode: "[exp]", opCode: [, , 0x4C, 0x5C] });
 
 		Platform.AddInstruction("JML", { addressingMode: "[[exp]]", opCode: [, , 0xDC] })
