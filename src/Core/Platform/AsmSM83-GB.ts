@@ -38,28 +38,28 @@ export class AsmSM83_GB {
 				if (addrType[i] === "(HL)" && addrType[j] === "(HL)")
 					continue;
 
-				Platform.AddInstruction("LD", { addressingMode: `${addrType[i]},${addrType[j]}`, opCode: [opCode] });
+				Platform.AddInstruction("LD", { addressingMode: `${addrType[i]}\\s*,\\s*${addrType[j]}`, opCode: [opCode] });
 			}
 		}
 
-		Platform.AddInstruction("LD", { addressingMode: "($FF00+C),A", opCode: [0xE2] });
-		Platform.AddInstruction("LD", { addressingMode: "A,($FF00+C)", opCode: [0xF2] });
+		Platform.AddInstruction("LD", { addressingMode: "($FF00+C)\\s*,\\s*A", opCode: [0xE2] });
+		Platform.AddInstruction("LD", { addressingMode: "A\\s*,\\s*($FF00+C)", opCode: [0xF2] });
 
-		Platform.AddInstruction("LD", { addressingMode: "HL,SP+[exp]", opCode: [, 0xF8] });
-		Platform.AddInstruction("LD", { addressingMode: "SP,HL", opCode: [0xf9] });
+		Platform.AddInstruction("LD", { addressingMode: "HL\\s*,\\s*SP+[exp]", opCode: [, 0xF8] });
+		Platform.AddInstruction("LD", { addressingMode: "SP\\s*,\\s*HL", opCode: [0xf9] });
 
-		this.AddInstructionSeries2("LD", ["(BC),A", "(DE),A", "(HL+),A", "(HL-),A"], 0x02, 0, 0x10);
-		this.AddInstructionSeries2("LD", ["A,(BC)", "A,(DE)", "A,(HL+)", "A,(HL-)"], 0x0A, 0, 0x10);
+		this.AddInstructionSeries2("LD", ["(BC)\\s*,\\s*A", "(DE)\\s*,\\s*A", "(HL+)\\s*,\\s*A", "(HL-)\\s*,\\s*A"], 0x02, 0, 0x10);
+		this.AddInstructionSeries2("LD", ["A\\s*,\\s*(BC)", "A\\s*,\\s*(DE)", "A\\s*,\\s*(HL+)", "A\\s*,\\s*(HL-)"], 0x0A, 0, 0x10);
 
-		Platform.AddInstruction("LD", { addressingMode: "([exp]),SP", opCode: [, , 0x08] });
-		this.AddInstructionSeries2("LD", ["BC,[exp]", "DE,[exp]", "HL,[exp]", "SP,[exp]"], 0x01, 2, 0x10);
-		this.AddInstructionSeries2("LD", ["B,[exp]", "D,[exp]", "H,[exp]", "(HL),[exp]"], 0x06, 1, 0x10);
-		this.AddInstructionSeries2("LD", ["([exp]),A", "A,([exp])"], 0xEA, 2, 0x10);
-		this.AddInstructionSeries2("LD", ["C,[exp]", "E,[exp]", "L,[exp]", "A,[exp]"], 0x0E, 1, 0x10);
+		Platform.AddInstruction("LD", { addressingMode: "([exp])\\s*,\\s*SP", opCode: [, , 0x08] });
+		this.AddInstructionSeries2("LD", ["BC\\s*,\\s*[exp]", "DE\\s*,\\s*[exp]", "HL\\s*,\\s*[exp]", "SP\\s*,\\s*[exp]"], 0x01, 2, 0x10);
+		this.AddInstructionSeries2("LD", ["B\\s*,\\s*[exp]", "D\\s*,\\s*[exp]", "H\\s*,\\s*[exp]", "(HL)\\s*,\\s*[exp]"], 0x06, 1, 0x10);
+		this.AddInstructionSeries2("LD", ["([exp])\\s*,\\s*A", "A\\s*,\\s*([exp])"], 0xEA, 2, 0x10);
+		this.AddInstructionSeries2("LD", ["C\\s*,\\s*[exp]", "E\\s*,\\s*[exp]", "L\\s*,\\s*[exp]", "A\\s*,\\s*[exp]"], 0x0E, 1, 0x10);
 
 		// ===== LDH =====
-		this.AddInstructionSeries2("LDH", ["(C),A", "A,(C)"], 0xE2, 1, 0x10);
-		this.AddInstructionSeries2("LDH", ["([exp]),A", "A,([exp])"], 0xE0, 0, 0x10, this.SpecialLDH.bind(this));
+		this.AddInstructionSeries2("LDH", ["(C)\\s*,\\s*A", "A\\s*,\\s*(C)"], 0xE2, 1, 0x10);
+		this.AddInstructionSeries2("LDH", ["([exp])\\s*,\\s*A", "A\\s*,\\s*([exp])"], 0xE0, 0, 0x10, this.SpecialLDH.bind(this));
 
 		// ===== INC =====
 		this.AddInstructionSeries2("INC", ["BC", "DE", "HL", "SP"], 0x03, 0, 0x10);
@@ -72,49 +72,49 @@ export class AsmSM83_GB {
 		this.AddInstructionSeries2("DEC", ["C", "E", "L", "A"], 0x0D, 0, 0x10);
 
 		// ===== JR =====
-		this.AddInstructionSeries2("JR", ["NZ,[exp]", "NC,[exp]"], 0x20, 0, 0x10, this.SpecialJR.bind(this));
-		this.AddInstructionSeries2("JR", ["C,[exp]", "Z,[exp]", "[exp]"], 0x38, 0, -0x10, this.SpecialJR.bind(this));
+		this.AddInstructionSeries2("JR", ["NZ\\s*,\\s*[exp]", "NC\\s*,\\s*[exp]"], 0x20, 0, 0x10, this.SpecialJR.bind(this));
+		this.AddInstructionSeries2("JR", ["C\\s*,\\s*[exp]", "Z\\s*,\\s*[exp]", "[exp]"], 0x38, 0, -0x10, this.SpecialJR.bind(this));
 
 		// 这个必须放这里，否则解析有误
-		this.AddInstructionSeries2("ADD", ["HL,BC", "HL,DE", "HL,HL", "HL,SP"], 0x09, 0, 0x10);
+		this.AddInstructionSeries2("ADD", ["HL\\s*,\\s*BC", "HL\\s*,\\s*DE", "HL\\s*,\\s*HL", "HL\\s*,\\s*SP"], 0x09, 0, 0x10);
 
 		instruction = ["ADD", "ADC", "SUB", "SBC", "AND", "XOR", "OR", "CP"];
 		addrType = ["B", "C", "D", "E", "H", "L", "(HL)", "A"];
 		opCode = 0x80;
 		for (let i = 0; i < instruction.length; i++) {
 			for (let j = 0; j < addrType.length; j++) {
-				Platform.AddInstruction(instruction[i], { addressingMode: `A,${addrType[j]}`, opCode: [opCode] });
+				Platform.AddInstruction(instruction[i], { addressingMode: `A\\s*,\\s*${addrType[j]}`, opCode: [opCode] });
 				Platform.AddInstruction(instruction[i], { addressingMode: `${addrType[j]}`, opCode: [opCode] });
 				opCode++;
 			}
 		}
 
 		// ===== ADD =====
-		Platform.AddInstruction("ADD", { addressingMode: "SP,[exp]", opCode: [, 0xE8] });
+		Platform.AddInstruction("ADD", { addressingMode: "SP\\s*,\\s*[exp]", opCode: [, 0xE8] });
 
 		// ===== 散装运算符 =====
-		Platform.AddInstruction("ADD", { addressingMode: "A,[exp]", opCode: [, 0xC6] });
+		Platform.AddInstruction("ADD", { addressingMode: "A\\s*,\\s*[exp]", opCode: [, 0xC6] });
 		Platform.AddInstruction("ADD", { addressingMode: "[exp]", opCode: [, 0xC6] });
 
-		Platform.AddInstruction("ADC", { addressingMode: "A,[exp]", opCode: [, 0xCE] });
+		Platform.AddInstruction("ADC", { addressingMode: "A\\s*,\\s*[exp]", opCode: [, 0xCE] });
 		Platform.AddInstruction("ADC", { addressingMode: "[exp]", opCode: [, 0xCE] });
 
-		Platform.AddInstruction("SUB", { addressingMode: "A,[exp]", opCode: [, 0xD6] });
+		Platform.AddInstruction("SUB", { addressingMode: "A\\s*,\\s*[exp]", opCode: [, 0xD6] });
 		Platform.AddInstruction("SUB", { addressingMode: "[exp]", opCode: [, 0xD6] });
 
-		Platform.AddInstruction("SBC", { addressingMode: "A,[exp]", opCode: [, 0xDE] });
+		Platform.AddInstruction("SBC", { addressingMode: "A\\s*,\\s*[exp]", opCode: [, 0xDE] });
 		Platform.AddInstruction("SBC", { addressingMode: "[exp]", opCode: [, 0xDE] });
 
-		Platform.AddInstruction("AND", { addressingMode: "A,[exp]", opCode: [, 0xE6] });
+		Platform.AddInstruction("AND", { addressingMode: "A\\s*,\\s*[exp]", opCode: [, 0xE6] });
 		Platform.AddInstruction("AND", { addressingMode: "[exp]", opCode: [, 0xE6] });
 
-		Platform.AddInstruction("XOR", { addressingMode: "A,[exp]", opCode: [, 0xEE] });
+		Platform.AddInstruction("XOR", { addressingMode: "A\\s*,\\s*[exp]", opCode: [, 0xEE] });
 		Platform.AddInstruction("XOR", { addressingMode: "[exp]", opCode: [, 0xEE] });
 
-		Platform.AddInstruction("OR", { addressingMode: "A,[exp]", opCode: [, 0xF6] });
+		Platform.AddInstruction("OR", { addressingMode: "A\\s*,\\s*[exp]", opCode: [, 0xF6] });
 		Platform.AddInstruction("OR", { addressingMode: "[exp]", opCode: [, 0xF6] });
 
-		Platform.AddInstruction("CP", { addressingMode: "A,[exp]", opCode: [, 0xFE] });
+		Platform.AddInstruction("CP", { addressingMode: "A\\s*,\\s*[exp]", opCode: [, 0xFE] });
 		Platform.AddInstruction("CP", { addressingMode: "[exp]", opCode: [, 0xFE] });
 
 		Platform.AddInstruction("STOP", { addressingMode: "[exp]", opCode: [, 0x10] });
@@ -125,13 +125,13 @@ export class AsmSM83_GB {
 
 		// ===== JP =====
 		Platform.AddInstruction("JP", { addressingMode: "HL", opCode: [0xE9] });
-		this.AddInstructionSeries2("JP", ["NZ,[exp]", "NC,[exp]"], 0xC2, 2, 0x10);
-		this.AddInstructionSeries2("JP", ["Z,[exp]", "C,[exp]"], 0xCA, 2, 0x10);
+		this.AddInstructionSeries2("JP", ["NZ\\s*,\\s*[exp]", "NC\\s*,\\s*[exp]"], 0xC2, 2, 0x10);
+		this.AddInstructionSeries2("JP", ["Z\\s*,\\s*[exp]", "C\\s*,\\s*[exp]"], 0xCA, 2, 0x10);
 		Platform.AddInstruction("JP", { addressingMode: "[exp]", opCode: [, , 0xC3] });
 
 		// ===== CALL =====
-		this.AddInstructionSeries2("CALL", ["NZ,[exp]", "NC,[exp]"], 0xC4, 2, 0x10);
-		this.AddInstructionSeries2("CALL", ["Z,[exp]", "C,[exp]"], 0xCC, 2, 0x10);
+		this.AddInstructionSeries2("CALL", ["NZ\\s*,\\s*[exp]", "NC\\s*,\\s*[exp]"], 0xC4, 2, 0x10);
+		this.AddInstructionSeries2("CALL", ["Z\\s*,\\s*[exp]", "C\\s*,\\s*[exp]"], 0xCC, 2, 0x10);
 		Platform.AddInstruction("CALL", { addressingMode: "[exp]", opCode: [, , 0xCD] });
 
 		// ===== PUSH POP =====
@@ -157,7 +157,7 @@ export class AsmSM83_GB {
 		for (let i = 0; i < instruction.length; i++) {
 			for (let j = 0; j < 8; j++) {
 				for (let k = 0; k < addrType.length; k++) {
-					Platform.AddInstruction(instruction[i], { addressingMode: `${j},${addrType[k]}`, opCode: [0xCB + (opCode << 8)], opCodeLength: [2] });
+					Platform.AddInstruction(instruction[i], { addressingMode: `${j}\\s*,\\s*${addrType[k]}`, opCode: [0xCB + (opCode << 8)], opCodeLength: [2] });
 					opCode++;
 				}
 			}
