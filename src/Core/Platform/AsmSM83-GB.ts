@@ -140,7 +140,9 @@ export class AsmSM83_GB {
 
 		// ===== RST =====
 		this.AddInstructionSeries2("RST", ["0x00", "0x10", "0x20", "0x30"], 0xC7, 0, 0x10);
+		this.AddInstructionSeries2("RST", ["00H", "10H", "20H", "30H"], 0xC7, 0, 0x10);
 		this.AddInstructionSeries2("RST", ["0x08", "0x18", "0x28", "0x38"], 0xCF, 0, 0x10);
+		this.AddInstructionSeries2("RST", ["08H", "18H", "28H", "38H"], 0xCF, 0, 0x10);
 
 		// ===== CB op =====
 		instruction = ["RLC", "RRC", "RL", "RR", "SLA", "SRA", "SWAP", "SRL"];
