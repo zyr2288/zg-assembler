@@ -25,6 +25,7 @@ export class Macro {
 
 export class MacroUtils {
 	static Rename(macro: Macro, newName: string) {
+		macro.name = macro.name.Copy();
 		Compiler.enviroment.allMacro.delete(macro.name.text);
 		Compiler.enviroment.allMacro.set(newName, macro);
 		macro.name.text = newName;

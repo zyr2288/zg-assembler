@@ -313,7 +313,7 @@ export class IntellisenseProvider {
 					break;
 			}
 
-			completion.insertText = IntellisenseProvider.ReplaceCommon(completion.insertText);
+			completion.insertText = IntellisenseProvider.ReplaceExp(completion.insertText);
 			IntellisenseProvider.commandCompletions.push(completion);
 			if (!NotInMacroCommands.includes(command))
 				IntellisenseProvider.commandNotInMacroCompletions.push(completion);
@@ -359,7 +359,6 @@ export class IntellisenseProvider {
 			if (addMode.length === 1 && !addMode[0].addressingMode) {
 				insertText += "\n";
 			}
-
 			const completion = new Completion({
 				showText: instruction,
 				insertText,
@@ -393,9 +392,9 @@ export class IntellisenseProvider {
 				com.insertText = "\n";
 			} else {
 				com.index = CompletionIndex.NotEmptyAddressing;
-				com.showText = modes[j].addressingMode!;
+				com.showText = modes[j].addressingMode!.replaceAll("\\s*", "");
 				insertText = modes[j].addressingMode!.replaceAll("$", "\\$");
-				com.insertText = IntellisenseProvider.ReplaceCommon(insertText);
+				com.insertText = IntellisenseProvider.ReplaceExp(insertText);
 			}
 			completions.push(com);
 		}
@@ -748,9 +747,11 @@ export class IntellisenseProvider {
 	//#endregion 处理插入Macro
 
 	//#region 处理汇编指令提示插入的内容
-	private static ReplaceCommon(text: string) {
+	private static ReplaceExp(text: string) {
 		let result = "";
 		let match;
+
+		text = text.replaceAll("\\s*", "");
 
 		const regx = /\[exp\]/g;
 		let start = 0;
