@@ -285,7 +285,7 @@ export class RenameAndReferences {
 	 * @param lines 要检查的所有行
 	 * @param resultToken 要保存的结果Token
 	 */
-	private static SaveLineToken(matchType: MatchType, matchText: string, lines: CommonLine[], resultToken: Token[]) {
+	private static SaveLineToken(matchType: MatchType, matchText: string, lines: CommonLine[], resultToken: Token[], macro?: Macro) {
 		for (let i = 0; i < lines.length; i++) {
 			const line = lines[i];
 			if (!line || line.lineType == LineType.Ignore)
@@ -350,6 +350,13 @@ export class RenameAndReferences {
 
 					RenameAndReferences.FindMatchInExpression(matchText, resultToken, line.expression);
 				}
+				break;
+			case ".MACRO":
+				tag = line.tag as Macro;
+				if (!tag)
+					break;
+
+				RenameAndReferences.SaveLineToken(RenameAndReferences.SaveRename.type, matchText, )
 				break;
 		}
 	}
