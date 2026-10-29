@@ -13,13 +13,11 @@ import { LabelLine } from "../Lines/LabelLine";
 import { MacroLine } from "../Lines/MacroLine";
 import { Command, ICommand } from "./Command";
 
-export type MacroLineTag = Macro;
-
 export class MacroCommand implements ICommand {
 
 	static GetHighlight(option: HighlightOption) {
 		const line = option.GetCurrent<CommandLine>();
-		const tag: MacroLineTag = line!.tag;
+		const tag: Macro = line!.tag;
 
 		const macroOp = new HighlightOption();
 		macroOp.lines = tag.lines;
@@ -109,7 +107,7 @@ export class MacroCommand implements ICommand {
 		// 标记为已分析行
 		Command.MarkLineFinished(option, option.index + 1, matchEnd);
 
-		line.tag = macro as MacroLineTag;
+		line.tag = macro as Macro;
 		Compiler.enviroment.AddMacro(macro);
 
 		const macroOp = new CompileOption();
@@ -121,7 +119,7 @@ export class MacroCommand implements ICommand {
 
 	async AnalyseSecond(option: CompileOption) {
 		const line = option.GetCurrent<CommandLine>();
-		const macro: MacroLineTag = line.tag;
+		const macro: Macro = line.tag;
 
 		const macroOp = new CompileOption();
 		macroOp.macro = macro;
@@ -132,7 +130,7 @@ export class MacroCommand implements ICommand {
 
 	async AnalyseThird(option: CompileOption) {
 		const line = option.GetCurrent<CommandLine>();
-		const macro: MacroLineTag = line.tag;
+		const macro: Macro = line.tag;
 
 		const macroOp = new CompileOption();
 		macroOp.macro = macro;

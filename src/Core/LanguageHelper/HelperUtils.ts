@@ -7,7 +7,6 @@ import { DataGroupTag } from "../Command/DataGroup";
 import { DefTag } from "../Command/DefinedCommand";
 import { EnumTag } from "../Command/EnumCommand";
 import { IncbinTag, IncludeTag } from "../Command/Include";
-import { MacroLineTag } from "../Command/MacroCommand";
 import { Analyser } from "../Compiler/Analyser";
 import { Compiler } from "../Compiler/Compiler";
 import { Localization } from "../I18n/Localization";
@@ -45,11 +44,11 @@ export interface MatchMacro {
 export type MatchType = MatchInstruction | MatchCommand | MatchVariable | MatchMacro;
 
 export interface MatchResult {
-	type: "none" | "comment" | "instruction" | "command" | "macro" | "macroLabel" | "number" | "label" | "filePath";
+	type: "none" | "comment" | "instruction" | "command" | "macro" | "macroParams" | "number" | "label" | "filePath" | "dataGroup";
 	token: Token | undefined;
 	/**
 	 * 附加属性
-	 * macroLabel时，此为macro
+	 * macroParams时，此为macro
 	 */
 	tag: any;
 }
@@ -474,7 +473,7 @@ export class HelperUtils {
 				}
 				break;
 			case ".MACRO":
-				temp = line.tag as MacroLineTag;
+				temp = line.tag as Macro;
 				if (HelperUtils.CurrentInToken(current, temp.name)) {
 					matchResult.type = "macro";
 					matchResult.token = temp.name;
@@ -487,9 +486,9 @@ export class HelperUtils {
 				});
 
 				if (temp = HelperUtils.CurrentInToken(current, ...tempTokens)) {
-					matchResult.type = "macroLabel";
+					matchResult.type = "macroParams";
 					matchResult.token = temp.token;
-					matchResult.tag = line.tag as MacroLineTag;
+					matchResult.tag = line.tag as Macro;
 					return;
 				}
 				break;
