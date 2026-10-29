@@ -58,13 +58,15 @@ export class RenameAndReferences {
 			case "filePath":
 				return Localization.GetMessage("rename error");
 			case "label":
+			case "macroLabel":
 				if (!RenameAndReferences.CheckLabelIllegal(temp.token!.text, true))
 					return Localization.GetMessage("rename error");
 
 				result.start = temp.token!.start;
 				result.length = temp.token!.length;
 				RenameAndReferences.SaveRename.token = temp.token;
-				RenameAndReferences.SaveRename.type = "label";
+				RenameAndReferences.SaveRename.type = temp.type;
+				RenameAndReferences.SaveRename.macro = temp.tag;
 				// if (temp.macro) {
 				// 	const label = temp.macro.labels.get(RenameProvider.SaveRename.token!.text) ?? temp.macro.params.get(RenameProvider.SaveRename.token!.text);
 				// 	if (label) {
@@ -114,27 +116,36 @@ export class RenameAndReferences {
 
 		const result = new Map<string, Token[]>();
 
-		let tempLabel: ILabelNormal | undefined;
-		if (RenameAndReferences.SaveRename.type === "label" || RenameAndReferences.SaveRename.type === "macroParams") {
-			tempLabel = LabelUtils.FindLabel(RenameAndReferences.SaveRename.token!, { macro: RenameAndReferences.SaveRename.macro }) as ILabelNormal | undefined;
-		}
+		let temp;
 
 		// 原始位置重命名
 		switch (RenameAndReferences.SaveRename.type) {
 			case "label":
-				const label = LabelUtils.FindLabel(
+				temp = LabelUtils.FindLabel(
 					RenameAndReferences.SaveRename.token!,
 					{ fileIndex: RenameAndReferences.SaveRename.fileIndex, macro: RenameAndReferences.SaveRename.macro }
 				);
-				if (label) {
-					if (label.scope === LabelScope.Local)
+				if (temp) {
+					if (temp.scope === LabelScope.Local)
 						RenameAndReferences.SaveRename.targetFile = RenameAndReferences.SaveRename.fileIndex;
 
-					const fileName = Compiler.enviroment.GetFilePath(label.fileIndex);
+					const fileName = Compiler.enviroment.GetFilePath(temp.fileIndex);
 					const tokens = result.get(fileName) ?? [];
-					tokens.push(label.token);
+					tokens.push(temp.token);
 					result.set(fileName, tokens);
-					LabelUtils.RenameLabel(label as ILabelNormal, newLabelStr);
+					LabelUtils.RenameLabel(temp as ILabelNormal, newLabelStr);
+				}
+				break;
+			case "macroLabel":
+				temp = LabelUtils.FindLabel(
+					RenameAndReferences.SaveRename.token!,
+					{ fileIndex: RenameAndReferences.SaveRename.fileIndex, macro: RenameAndReferences.SaveRename.macro }
+				);
+				if (temp) {
+					const fileName = Compiler.enviroment.GetFilePath(temp.fileIndex);
+					const tokens = result.get(fileName) ?? [];
+					tokens.push(temp.token);
+					result.set(fileName, tokens);
 				}
 				break;
 			case "macroParams":
@@ -371,10 +382,9 @@ export class RenameAndReferences {
 			for (let j = 0; j < expressions[i].parts.length; j++) {
 				const part = expressions[i].parts[j];
 				if ((part.type !== PriorityType.Level_0_Sure && part.type !== PriorityType.Level_1_Label) ||
-					part.token.text !== matchText)
-					continue;
-
-				if (matchType === "macroParams" && !RenameAndReferences.SaveRename.macro?.params.has(matchText))
+					part.token.text !== matchText ||
+					(matchType === "macroLabel" && !RenameAndReferences.SaveRename.macro?.labels.has(matchText)) ||
+					(matchType === "macroParams" && !RenameAndReferences.SaveRename.macro?.params.has(matchText)))
 					continue;
 
 				resultToken.push(part.token);

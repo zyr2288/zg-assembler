@@ -44,7 +44,7 @@ export interface MatchMacro {
 export type MatchType = MatchInstruction | MatchCommand | MatchVariable | MatchMacro;
 
 export interface MatchResult {
-	type: "none" | "comment" | "instruction" | "command" | "macro" | "macroParams" | "number" | "label" | "filePath" | "dataGroup";
+	type: "none" | "comment" | "instruction" | "command" | "macro" | "macroParams" | "macroLabel" | "number" | "label" | "filePath" | "dataGroup";
 	token: Token | undefined;
 	/**
 	 * 附加属性
@@ -110,12 +110,21 @@ export class HelperUtils {
 					result.token = match.content!.main;
 					return result;
 				} else {
-					const line = Compiler.enviroment.allLine.get(fileIndex)?.[lineNumber] as InstructionLine;
-					if (!line)
-						return result;
+					if (macro) {
+						temp = macro.lines[lineNumber - macro.lineOffset] as InstructionLine;
+						result.type = "macroLabel";
+						result.tag = macro;
+					} else {
+						temp = Compiler.enviroment.allLine.get(fileIndex)?.[lineNumber] as InstructionLine;
+						result.type = "label";
+					}
 
-					if (temp = HelperUtils.CurrentInExpression({ current, fileIndex }, ...line.expressions)) {
-						result.type = temp.type;
+					if (!temp) {
+						result.type = "none";
+						return result;
+					}
+
+					if (temp = HelperUtils.CurrentInExpression({ current, fileIndex }, ...temp.expressions)) {
 						result.token = temp.token;
 						return result;
 					}
