@@ -157,7 +157,6 @@ export class Analyser {
 			result.content = {} as any;
 
 			result.content!.main = new Token(tempResult.text, { start: tempResult.start + lineText.start, line: lineText.line });
-
 			result.content!.pre = lineText.Substring(0, tempResult.start - 1);
 
 			const length = tempResult.start + tempResult.text.length;

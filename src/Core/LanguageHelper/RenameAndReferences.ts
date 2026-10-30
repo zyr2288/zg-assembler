@@ -299,7 +299,7 @@ export class RenameAndReferences {
 	 * @param lines 要检查的所有行
 	 * @param resultToken 要保存的结果Token
 	 */
-	private static SaveLineToken(matchType: MatchResult["type"], matchText: string, lines: CommonLine[], resultToken: Token[]) {
+	private static SaveLineToken(matchType: MatchResult["type"], matchText: string, lines: CommonLine[], resultToken: Token[], macro?: Macro) {
 		for (let i = 0; i < lines.length; i++) {
 			const line = lines[i];
 			if (!line || line.lineType == LineType.Ignore)
@@ -312,13 +312,13 @@ export class RenameAndReferences {
 
 					break;
 				case "instruction":
-					RenameAndReferences.FindMatchInExpression(matchType, matchText, resultToken, ...line.expressions);
+					RenameAndReferences.FindMatchInExpression({ matchType, matchText, resultToken, expressions: line.expressions, macro });
 					break;
 				case "variable":
-					RenameAndReferences.FindMatchInExpression(matchType, matchText, resultToken, line.expression);
+					RenameAndReferences.FindMatchInExpression({ matchType, matchText, resultToken, expressions: [line.expression], macro });
 					break;
 				case "command":
-					RenameAndReferences.GetCommandExpression(line, matchText, resultToken, matchType);
+					RenameAndReferences.GetCommandExpression(matchType, matchText, line, resultToken, macro);
 					break;
 			}
 		}
@@ -326,37 +326,37 @@ export class RenameAndReferences {
 	//#endregion 查找所有匹配的词元
 
 	//#region 获取命令表达式
-	private static GetCommandExpression(line: CommandLine, matchText: string, resultToken: Token[], matchType: MatchResult["type"]) {
+	private static GetCommandExpression(matchType: MatchResult["type"], matchText: string, line: CommandLine, resultToken: Token[], macro?: Macro) {
 		const com = line.command.text.toUpperCase();
 
 		let tag;
 		switch (com) {
 			case ".DB": case ".DW": case ".DL":
 				tag = line.tag as DataCommandTag;
-				RenameAndReferences.FindMatchInExpression(matchType, matchText, resultToken, ...tag);
+				RenameAndReferences.FindMatchInExpression({ matchType, matchText, resultToken, expressions: tag, macro });
 				break;
 			case ".DEF":
 				tag = line.tag as DefTag;
 				if (tag.exp)
-					RenameAndReferences.FindMatchInExpression(matchType, matchText, resultToken, tag.exp);
+					RenameAndReferences.FindMatchInExpression({ matchType, matchText, resultToken, expressions: [tag.exp], macro });
 				break;
 			case ".ORG": case ".BASE":
 			case ".IF": case ".ELSEIF":
 				tag = line.tag as CommandTagBase;
 				if (tag.exp)
-					RenameAndReferences.FindMatchInExpression(matchType, matchText, resultToken, tag.exp);
+					RenameAndReferences.FindMatchInExpression({ matchType, matchText, resultToken, expressions: [tag.exp], macro });
 				break;
 			case ".ENUM":
 				tag = line.tag as EnumTag;
 				if (tag.exp)
-					RenameAndReferences.FindMatchInExpression(matchType, matchText, resultToken, tag.exp);
+					RenameAndReferences.FindMatchInExpression({ matchType, matchText, resultToken, expressions: [tag.exp], macro });
 
 				for (let i = 0; i < tag.lines.length; i++) {
 					const line = tag.lines[i];
 					if (!line)
 						continue;
 
-					RenameAndReferences.FindMatchInExpression(matchType, matchText, resultToken, line.expression);
+					RenameAndReferences.FindMatchInExpression({ matchType, matchText, resultToken, expressions: [line.expression] });
 				}
 				break;
 			case ".MACRO":
@@ -364,7 +364,7 @@ export class RenameAndReferences {
 				if (!tag)
 					break;
 
-				RenameAndReferences.SaveLineToken(RenameAndReferences.SaveRename.type, matchText, tag.lines, resultToken);
+				RenameAndReferences.SaveLineToken(RenameAndReferences.SaveRename.type, matchText, tag.lines, resultToken, tag);
 				break;
 		}
 	}
@@ -377,17 +377,17 @@ export class RenameAndReferences {
 	 * @param result 重命名结果Token集合
 	 * @param expressions 所有表达式
 	 */
-	private static FindMatchInExpression(matchType: MatchResult["type"], matchText: string, resultToken: Token[], ...expressions: Expression[]) {
-		for (let i = 0; i < expressions.length; i++) {
-			for (let j = 0; j < expressions[i].parts.length; j++) {
-				const part = expressions[i].parts[j];
-				if ((part.type !== PriorityType.Level_0_Sure && part.type !== PriorityType.Level_1_Label) ||
-					part.token.text !== matchText ||
-					(matchType === "macroLabel" && !RenameAndReferences.SaveRename.macro?.labels.has(matchText)) ||
-					(matchType === "macroParams" && !RenameAndReferences.SaveRename.macro?.params.has(matchText)))
+	private static FindMatchInExpression(option: { matchType: MatchResult["type"], matchText: string, resultToken: Token[], expressions: Expression[], macro?: Macro }) {
+		for (let i = 0; i < option.expressions.length; i++) {
+			for (let j = 0; j < option.expressions[i].parts.length; j++) {
+				const part = option.expressions[i].parts[j];
+				if ((option.matchType === "label" && option.macro?.labels.has(option.matchText)) ||
+					(option.matchType === "macroParams" && !option.macro?.params.has(option.matchText)) ||
+					(part.type !== PriorityType.Level_0_Sure && part.type !== PriorityType.Level_1_Label) ||
+					part.token.text !== option.matchText)
 					continue;
 
-				resultToken.push(part.token);
+				option.resultToken.push(part.token);
 			}
 		}
 	}
