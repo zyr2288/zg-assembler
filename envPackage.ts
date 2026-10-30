@@ -1,9 +1,6 @@
-// @ts-ignore
 import * as fs from "node:fs";
-// @ts-ignore
 import * as path from "node:path";
-
-declare var process: any;
+import process from "node:process";
 
 function ParseDotEnv(content: string) {
 	const lines = content.split(/\r?\n/);
