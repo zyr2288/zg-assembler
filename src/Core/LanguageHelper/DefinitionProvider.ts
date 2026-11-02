@@ -25,24 +25,24 @@ export class DefinitionProvider {
 		if (match.type === "none")
 			return;
 
+		let temp;
 		switch (match.type) {
 			case "label":
 				if (!match.token)
 					break;
 
-				const label = LabelUtils.FindLabel(match.token, { fileIndex });
-				if (!label)
+				temp = LabelUtils.FindLabel(match.token, { fileIndex });
+				if (!temp)
 					break;
 
-				if (label.type === LabelType.DataGroup) {
-					const temp = label as ILabelDataGroup;
-					DefinitionProvider.SetTokenToResult(temp.label, result);
+				if (temp.type === LabelType.DataGroup) {
+					DefinitionProvider.SetTokenToResult((temp as ILabelDataGroup).label, result);
 					result.filePath = Compiler.enviroment.GetFilePath(temp.fileIndex);
 					break;
 				}
 
-				DefinitionProvider.SetTokenToResult(label.token, result);
-				result.filePath = Compiler.enviroment.GetFilePath(label.fileIndex);
+				DefinitionProvider.SetTokenToResult(temp.token, result);
+				result.filePath = Compiler.enviroment.GetFilePath(temp.fileIndex);
 				break;
 			case "macro":
 				const tempMacro = Compiler.enviroment.allMacro.get(match.token!.text);
@@ -50,6 +50,17 @@ export class DefinitionProvider {
 					DefinitionProvider.SetTokenToResult(tempMacro.name, result);
 					result.filePath = Compiler.enviroment.GetFilePath(tempMacro.fileIndex);
 				}
+				break;
+			case "macroLabel":
+				if (!match.token)
+					break;
+
+				temp = LabelUtils.FindLabel(match.token, { fileIndex, macro: match.tag });
+				if (!temp)
+					break;
+
+				DefinitionProvider.SetTokenToResult(temp.token, result);
+				result.filePath = Compiler.enviroment.GetFilePath(temp.fileIndex);
 				break;
 			case "filePath":
 				result.filePath = match.token!.text;
